@@ -35,3 +35,6 @@ Thumbs.db
 # Ignorowanie plików konfiguracyjnych
 *.log
 *.ini
+
+# pytest config must stay tracked
+!pytest.ini
