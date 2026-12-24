@@ -82,6 +82,7 @@ Capturing is not compulsory for you, but the computer always captures when it ca
 | File in `warcaby/` | What it does |
 |---|---|
 | `app.py` | window, clicks and the course of the game |
+| `start_screen.py` | start animation and the studio logo |
 | `board.py` | board and rules for moves and captures |
 | `ai.py` | neural network and the computer's moves |
 | `data.py` | downloads the dataset of historical games |
@@ -104,7 +105,7 @@ pip install pytest numpy
 python -m pytest -q
 ```
 
-The tests check the rules on the board and the computer's helper functions. They do not need TensorFlow. GitHub Actions runs them on every pull request, together with a syntax check.
+The tests check the rules on the board, the computer's helper functions and the start animation (this part only where there is a display). They do not need TensorFlow. GitHub Actions runs them on every pull request, together with a syntax check.
 
 ## Project status
 

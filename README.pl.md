@@ -82,6 +82,7 @@ Ty nie musisz bić, ale komputer bije zawsze, gdy może.
 | Plik w `warcaby/` | Co robi |
 |---|---|
 | `app.py` | okno, kliknięcia i przebieg gry |
+| `start_screen.py` | animacja startowa i logo studia |
 | `board.py` | plansza oraz zasady ruchów i bić |
 | `ai.py` | sieć neuronowa i ruchy komputera |
 | `data.py` | pobiera zbiór historycznych partii |
@@ -104,7 +105,7 @@ pip install pytest numpy
 python -m pytest -q
 ```
 
-Testy sprawdzają zasady na planszy i funkcje pomocnicze komputera. Nie potrzebują TensorFlow. GitHub Actions uruchamia je w każdym pull requeście razem ze sprawdzeniem składni.
+Testy sprawdzają zasady na planszy, funkcje pomocnicze komputera i animację startową (tę tylko tam, gdzie jest ekran). Nie potrzebują TensorFlow. GitHub Actions uruchamia je w każdym pull requeście razem ze sprawdzeniem składni.
 
 ## Status projektu
 
