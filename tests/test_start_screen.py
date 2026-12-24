@@ -8,12 +8,15 @@ import pytest
 tk = pytest.importorskip("tkinter")
 
 import app
+import i18n
 import start_screen
 
 
 @pytest.fixture
-def game(monkeypatch):
+def game(monkeypatch, tmp_path):
     monkeypatch.setattr(app, "data_loader", lambda: [])  # bez pobierania partii z sieci
+    monkeypatch.setattr(i18n, "settings_path", lambda: str(tmp_path / "gra" / "s.json"))
+    monkeypatch.setattr(i18n, "system_language", lambda: "en")
     try:
         root = tk.Tk()
     except tk.TclError as error:
@@ -85,3 +88,32 @@ def test_studio_mark_fits_below_the_board(game):
     assert studio.winfo_height() == studio.winfo_reqheight()
     assert game.canvas.winfo_height() == game.canvas.winfo_reqheight()
     assert studio.winfo_y() >= game.canvas.winfo_y() + game.canvas.winfo_height()
+
+
+def test_language_switch_changes_the_texts_at_once_and_is_remembered(game):
+    assert game.master.title() == "Checkers"
+    assert "Click on a white piece" in game.game_label.cget("text")
+    run(game, 0.1)
+    switch = game.language_switch
+    x, y = switch.coords("pl")
+    switch.event_generate("<Motion>", x=x, y=y)  # Tk wybiera napis pod kursorem
+    switch.event_generate("<Button-1>", x=x, y=y)
+    assert game.master.title() == "Warcaby"
+    assert "Kliknij biały pionek" in game.game_label.cget("text")
+    game.update_game_label()
+    assert game.game_label.cget("text") == "Kolej gracza"
+    assert i18n.load_choice() == "pl"
+    game.game_over("Black")
+    game.choose_language("auto")  # system jest tu po angielsku
+    assert game.game_label.cget("text") == "Game Over! Black wins!"
+
+
+def test_language_switch_does_not_cover_the_studio_mark(game):
+    switch = game.language_switch
+    boxes = [switch.bbox(item) for item in switch.find_all()]
+    boxes.sort()
+    choices = [switch.bbox(choice) for choice in i18n.CHOICES]
+    assert boxes[-3:] == choices
+    for left, right in zip(boxes[-4:], choices):
+        assert left[2] <= right[0]
+    assert choices[-1][2] <= 600
