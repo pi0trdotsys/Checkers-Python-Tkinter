@@ -20,7 +20,7 @@ TkCheckers to klasyczna gra planszowa w prostym oknie zrobionym w Tkinterze, bib
 
 | Możliwy ruch | Bicie | Kolejne bicie w tej samej turze | Pionek w ostatnim rzędzie |
 |:---:|:---:|:---:|:---:|
-| <img src="img/ch1.png" width="200" alt="Początek gry: pole, na które może iść wybrany biały pionek, jest zielone"> | <img src="img/ch3.png" width="200" alt="Kolej gracza: pole za czarnym pionkiem jest czerwone, więc biały może go zbić"> | <img src="img/ch4.png" width="200" alt="Po biciu nadal kolej gracza: następne pole jest czerwone, więc ten sam pionek może bić dalej"> | <img src="img/ch5.png" width="200" alt="Biały pionek w ostatnim rzędzie ma złotą obwódkę"> |
+| <img src="img/pl/ch1.png" width="200" alt="Początek gry: dwa pola, na które może iść wybrany biały pionek, są zielone"> | <img src="img/pl/ch3.png" width="200" alt="Kolej gracza: pole za czarnym pionkiem jest czerwone, więc biały może go zbić"> | <img src="img/pl/ch4.png" width="200" alt="Po biciu nadal kolej gracza: następne pole jest czerwone, więc ten sam pionek może bić dalej"> | <img src="img/pl/ch5.png" width="200" alt="Biały pionek w ostatnim rzędzie ma złotą obwódkę"> |
 
 ## Funkcje
 
@@ -29,6 +29,7 @@ TkCheckers to klasyczna gra planszowa w prostym oknie zrobionym w Tkinterze, bib
 - **Kilka bić w jednej turze:** po zbiciu możesz iść dalej tym samym pionkiem, także do tyłu.
 - **Przeciwnik z siecią neuronową:** wytrenowany model jest w zestawie (`trained_checkers_model.h5`), więc przed grą nie ma treningu.
 - **Koniec gry:** okno ogłasza zwycięzcę, gdy jedna strona nie ma już pionków.
+- **Po polsku i po angielsku:** gra mówi w języku systemu, a przełącznik w prawym dolnym rogu zmienia go od razu.
 
 ## Jak zacząć
 
@@ -83,6 +84,7 @@ Ty nie musisz bić, ale komputer bije zawsze, gdy może.
 |---|---|
 | `app.py` | okno, kliknięcia i przebieg gry |
 | `start_screen.py` | animacja startowa i logo studia |
+| `i18n.py` | wszystkie teksty po polsku i angielsku oraz zapisany język |
 | `board.py` | plansza oraz zasady ruchów i bić |
 | `ai.py` | sieć neuronowa i ruchy komputera |
 | `data.py` | pobiera zbiór historycznych partii |
@@ -90,7 +92,7 @@ Ty nie musisz bić, ale komputer bije zawsze, gdy może.
 
 ## Prywatność
 
-Gra nie wysyła niczego o Tobie. Przy pierwszym uruchomieniu pobiera z Hugging Face publiczny zbiór historycznych partii [`NikolaiZhdanov/historical-checkers-games`](https://huggingface.co/datasets/NikolaiZhdanov/historical-checkers-games), który zajmuje na dysku ok. 11 MB. Kolejne uruchomienia działają też bez internetu.
+Gra nie wysyła niczego o Tobie. Przy pierwszym uruchomieniu pobiera z Hugging Face publiczny zbiór historycznych partii [`NikolaiZhdanov/historical-checkers-games`](https://huggingface.co/datasets/NikolaiZhdanov/historical-checkers-games), który zajmuje na dysku ok. 11 MB. Kolejne uruchomienia działają też bez internetu. Wybrany język zapisuje się na Twoim komputerze, w pliku `TkCheckers/settings.json` w folderze użytkownika.
 
 ## Technologie
 

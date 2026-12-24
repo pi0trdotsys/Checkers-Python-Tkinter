@@ -4,6 +4,7 @@ from board import Board
 from data import data_loader
 from ai import CheckersAIModel
 from start_screen import StartScreen, draw_studio
+from i18n import CHOICES, load_choice, save_choice, set_language, t
 import math
 
 
@@ -14,7 +15,6 @@ class CheckersApp:
         self.master.configure(bg="black")
         self.game_label = tk.Label(
             self.master,
-            text="Click on a white piece to start the game!🚀",
             font=("Helvetica", 16, "bold italic"),
             fg="#FFD700",
             bg="#2C2C2C",
@@ -27,6 +27,9 @@ class CheckersApp:
         if self.game_label.winfo_exists():
             self.animate_label()
         self.game_label.pack()
+        self.language = load_choice()
+        set_language(self.language)
+        self.show_message("start")
         self.board = Board()
         self.selected_piece = None
         self.possible_moves = []
@@ -60,14 +63,24 @@ class CheckersApp:
             self.game_label.config(fg=next_color)
             self.master.after(250, self.animate_label)
 
+    def show_message(self, key):
+        """Show a text from i18n.py above the board."""
+        self.message = key
+        self.game_label.config(text=t(key))
+        self.master.title(t("title"))
+
+    def choose_language(self, choice):
+        self.language = choice
+        set_language(choice)
+        save_choice(choice)
+        self.show_message(self.message)
+        self.color_language_switch()
+
     def update_game_label(self):
-        if self.player_turn:
-            self.game_label.config(text="Player's turn")
-        else:
-            self.game_label.config(text="Computer's turn")
+        self.show_message("player_turn" if self.player_turn else "computer_turn")
 
     def game_over(self, winner):
-        self.game_label.config(text=f"Game Over! {winner} wins!")
+        self.show_message("white_wins" if winner == "White" else "black_wins")
 
     def check_game_over(self):
         white_pieces = sum(row.count("W") for row in self.board.grid)
@@ -128,7 +141,27 @@ class CheckersApp:
             self.master, width=600, height=18, bg="black", highlightthickness=0
         )
         draw_studio(studio, 300, 9, 16, 9, "#8c8c8c")
+        self.draw_language_switch(studio)
         studio.pack(side="bottom", pady=2)
+
+    def draw_language_switch(self, canvas):
+        """AUTO, PL and EN in the bottom right corner."""
+        self.language_switch = canvas
+        for choice, x in zip(CHOICES, (508, 552, 585)):
+            canvas.create_text(
+                x, 9, text=choice.upper(), font=("Helvetica", 9, "bold"), tags=choice
+            )
+            canvas.tag_bind(
+                choice, "<Button-1>", lambda _e, c=choice: self.choose_language(c)
+            )
+            canvas.tag_bind(choice, "<Enter>", lambda _e: canvas.config(cursor="hand2"))
+            canvas.tag_bind(choice, "<Leave>", lambda _e: canvas.config(cursor=""))
+        self.color_language_switch()
+
+    def color_language_switch(self):
+        for choice in CHOICES:
+            color = "#FFD700" if choice == self.language else "#8c8c8c"
+            self.language_switch.itemconfig(choice, fill=color)
 
     def draw_board(self):
         self.canvas.delete("all")
@@ -425,7 +458,6 @@ class CheckersApp:
 if __name__ == "__main__":
     root = tk.Tk()
     root.geometry("675x675")
-    root.title("Checkers")
     icon_path = "img/icon.png"
     icon_image = PhotoImage(file=icon_path)
     root.call("wm", "iconphoto", root._w, icon_image)

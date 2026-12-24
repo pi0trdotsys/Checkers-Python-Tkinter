@@ -20,7 +20,7 @@ TkCheckers is the classic board game in a simple window made with Tkinter, the g
 
 | Possible move | Capture | Next capture in the same turn | Piece in the last row |
 |:---:|:---:|:---:|:---:|
-| <img src="img/ch1.png" width="200" alt="Start of the game: the field where the chosen white piece can move is green"> | <img src="img/ch3.png" width="200" alt="Player's turn: the field behind a black piece is red, so the white piece can capture it"> | <img src="img/ch4.png" width="200" alt="Still the player's turn after a capture: another field is red, so the same piece can capture again"> | <img src="img/ch5.png" width="200" alt="A white piece in the last row has a gold ring"> |
+| <img src="img/en/ch1.png" width="200" alt="Start of the game: the two fields where the chosen white piece can move are green"> | <img src="img/en/ch3.png" width="200" alt="Player's turn: the field behind a black piece is red, so the white piece can capture it"> | <img src="img/en/ch4.png" width="200" alt="Still the player's turn after a capture: another field is red, so the same piece can capture again"> | <img src="img/en/ch5.png" width="200" alt="A white piece in the last row has a gold ring"> |
 
 ## Features
 
@@ -29,6 +29,7 @@ TkCheckers is the classic board game in a simple window made with Tkinter, the g
 - **Several captures in one turn:** after a capture you can go on with the same piece, also backwards.
 - **Neural network opponent:** the trained model is included (`trained_checkers_model.h5`), so there is no training before the game.
 - **End of the game:** the window announces the winner when one side has no pieces left.
+- **Polish and English:** the game follows your system language, and the switch in the bottom right corner changes it at once.
 
 ## Getting started
 
@@ -83,6 +84,7 @@ Capturing is not compulsory for you, but the computer always captures when it ca
 |---|---|
 | `app.py` | window, clicks and the course of the game |
 | `start_screen.py` | start animation and the studio logo |
+| `i18n.py` | every text in English and Polish, and the saved language |
 | `board.py` | board and rules for moves and captures |
 | `ai.py` | neural network and the computer's moves |
 | `data.py` | downloads the dataset of historical games |
@@ -90,7 +92,7 @@ Capturing is not compulsory for you, but the computer always captures when it ca
 
 ## Privacy
 
-The game sends nothing about you. On the first start it downloads a public dataset of historical games from Hugging Face, [`NikolaiZhdanov/historical-checkers-games`](https://huggingface.co/datasets/NikolaiZhdanov/historical-checkers-games), which takes about 11 MB on your disk. Later starts also work without the internet.
+The game sends nothing about you. On the first start it downloads a public dataset of historical games from Hugging Face, [`NikolaiZhdanov/historical-checkers-games`](https://huggingface.co/datasets/NikolaiZhdanov/historical-checkers-games), which takes about 11 MB on your disk. Later starts also work without the internet. The chosen language is saved on your computer, in a `TkCheckers/settings.json` file in your user folder.
 
 ## Tech stack
 
