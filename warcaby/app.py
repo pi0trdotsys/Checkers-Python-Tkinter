@@ -3,6 +3,7 @@ from tkinter import PhotoImage
 from board import Board
 from data import data_loader
 from ai import CheckersAIModel
+from start_screen import StartScreen, draw_studio
 import math
 
 
@@ -121,6 +122,13 @@ class CheckersApp:
         self.draw_pieces()
 
         self.canvas.bind("<Button-1>", self.on_click)
+        StartScreen(self.canvas)
+
+        studio = tk.Canvas(
+            self.master, width=600, height=18, bg="black", highlightthickness=0
+        )
+        draw_studio(studio, 300, 9, 16, 9, "#8c8c8c")
+        studio.pack(side="bottom", pady=2)
 
     def draw_board(self):
         self.canvas.delete("all")
@@ -169,10 +177,16 @@ class CheckersApp:
 
     def draw_3d_piece(self, x, y, color, shadow_color):
         self.canvas.create_oval(
-            x - 30, y - 30, x + 30, y + 30, fill=shadow_color, outline=shadow_color
+            x - 30,
+            y - 30,
+            x + 30,
+            y + 30,
+            fill=shadow_color,
+            outline=shadow_color,
+            tags="piece",
         )
         self.canvas.create_oval(
-            x - 27, y - 27, x + 27, y + 27, fill=color, outline="black"
+            x - 27, y - 27, x + 27, y + 27, fill=color, outline="black", tags="piece"
         )
 
     def on_click(self, event):

@@ -1,4 +1,4 @@
-"""Atrapa TensorFlow: ai.py importuje go na poziomie modułu, a testy sprawdzają tylko logikę planszy."""
+"""Atrapy TensorFlow i datasets: ai.py i data.py importują je na poziomie modułu, a testy ich nie potrzebują."""
 
 import sys
 import types
@@ -39,3 +39,9 @@ try:
     import tensorflow  # noqa: F401  (prawdziwy TF, jeśli jest zainstalowany)
 except ImportError:
     _install_fake_tensorflow()
+
+try:
+    import datasets  # noqa: F401
+except ImportError:
+    sys.modules["datasets"] = types.ModuleType("datasets")
+    sys.modules["datasets"].load_dataset = None
