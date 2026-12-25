@@ -113,8 +113,6 @@ The tests check the rules on the board, the computer's helper functions and the 
 
 Stable, with low activity. Known limitations:
 
-- **Kings cannot move.** A piece that reaches the last row gets a gold ring, but then neither you nor the computer can move it. When the game checks who has won, it does not count kings either.
-- When the computer has no legal move, its turn never ends and no winner is announced.
 - The downloaded dataset is not used for training yet.
 - You cannot undo a move, start again without closing the window or save the game.
 

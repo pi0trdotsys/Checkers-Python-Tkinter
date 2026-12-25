@@ -47,7 +47,8 @@ class CheckersAIModel:
         self.model.fit(X, y, epochs=epochs, batch_size=batch_size)
         print("Training completed!")
 
-    def generate_valid_move(self, board_state, last_computer_move):
+    def generate_valid_move(self, board_state, last_computer_move, only_from=None):
+        """The computer's move. only_from limits it to one piece, which goes on capturing."""
         print("Starting computer move generation...")
         board_array = self.convert_board_to_array(board_state)
         print("Board array representation:", board_array)
@@ -62,7 +63,7 @@ class CheckersAIModel:
         black_positions = self.get_black_positions(board_state)
         print("Positions of black pieces:", black_positions)
 
-        for from_pos in black_positions:
+        for from_pos in [only_from] if only_from else black_positions:
 
             captures = self.get_valid_captures(board_state, from_pos)
             print(f"board_state: {board_state}", f"from_pos: {from_pos}")
@@ -71,16 +72,18 @@ class CheckersAIModel:
                 print(f"Found possible captures for piece at {from_pos}: {captures}")
                 return captures[0]
 
-        for from_pos in black_positions:
-            print(f"Processing moves for piece at {from_pos}")
-            for idx in sorted_indices:
-                to_pos = idx % 64 + 1
-                move = f"{from_pos}-{to_pos}"
-                print(f"Checking move: {move}")
+        # Going back is allowed only when there is nothing else to do
+        for last_move in (last_computer_move, None):
+            for from_pos in black_positions:
+                print(f"Processing moves for piece at {from_pos}")
+                for idx in sorted_indices:
+                    to_pos = idx % 64 + 1
+                    move = f"{from_pos}-{to_pos}"
+                    print(f"Checking move: {move}")
 
-                if self.is_valid_move(board_state, move, last_computer_move):
-                    print("Found a valid move:", move)
-                    return move
+                    if self.is_valid_move(board_state, move, last_move):
+                        print("Found a valid move:", move)
+                        return move
 
         print("No valid move found.")
         raise ValueError("Cannot generate a valid move.")
@@ -90,9 +93,9 @@ class CheckersAIModel:
         for i, row in enumerate(board_state):
             for j, cell in enumerate(row):
                 index = i * 8 + j
-                if cell == "B":
+                if cell in ("B", "BK"):
                     board_array[0, index] = 1.0
-                elif cell == "W":
+                elif cell in ("W", "WK"):
                     board_array[0, index] = 2.0
         return board_array
 
@@ -105,7 +108,7 @@ class CheckersAIModel:
             tr, tc = self.position_to_coords(tp)
             print(f"Positions: Start ({fr}, {fc}), Target ({tr}, {tc})")
 
-            if board[fr][fc] != "B":
+            if board[fr][fc] not in ("B", "BK"):
                 print(
                     f"Invalid move: Starting position {fp} does not contain a black piece."
                 )
@@ -118,46 +121,18 @@ class CheckersAIModel:
                 return False
 
             if last_computer_move is not None:
-
-                last_computer_move = f"{last_computer_move[0]}-{last_computer_move[1]}"
-
-                try:
-
-                    if last_computer_move[3]:
-                        r_last_computer_move = f"{last_computer_move[2]}{last_computer_move[3]}-{last_computer_move[0]}"
-
-                except IndexError:
-
-                    r_last_computer_move = (
-                        f"{last_computer_move[2]}-{last_computer_move[0]}"
-                    )
-
-                print(f"Last computer move: {last_computer_move}")
-                print(f"Reversed last computer move: {r_last_computer_move}")
-
-                if move == last_computer_move or move == r_last_computer_move:
+                last_from, last_to = last_computer_move
+                if (fp, tp) in ((last_from, last_to), (last_to, last_from)):
                     print(
                         "Invalid move: Move is the same as the previous computer move."
                     )
                     return False
 
-            else:
-                print("No last computer move.")
-
-            if tr <= fr:
-                return False
-            
-            if abs(fr - tr) == 1 and abs(fc - tc) == 1:
-
-                print("Standard move is valid.")
+            position = Board()
+            position.grid = board
+            if (tr, tc) in position.get_possible_moves(fr, fc):
+                print("Move is valid.")
                 return True
-
-            if abs(fr - tr) == 2 and abs(fc - tc) == 2:
-                mr, mc = (fr + tr) // 2, (fc + tc) // 2
-                print(f"Middle position: ({mr}, {mc})")
-                if board[mr][mc] == "W":
-                    print("Capture move is valid.")
-                    return True
 
             print("Invalid move.")
             return False
@@ -217,7 +192,7 @@ class CheckersAIModel:
         black_positions = []
         for row in range(8):
             for col in range(8):
-                if board_state[row][col] == "B":
+                if board_state[row][col] in ("B", "BK"):
                     pos = self.coords_to_position(row, col)
                     black_positions.append(pos)
                     print(
@@ -228,23 +203,11 @@ class CheckersAIModel:
 
     def get_valid_captures(self, board, from_pos):
         fr, fc = self.position_to_coords(from_pos)
-        captures = []
-
-        directions = [(2, 2), (2, -2), (-2, 2), (-2, -2)]
-        for dr, dc in directions:
-            tr = fr + dr
-            tc = fc + dc
-            mr = (fr + tr) // 2
-            mc = (fc + tc) // 2
-            
-            if 0 <= tr < 8 and 0 <= tc < 8:
-                if (
-                    board[fr][fc] == "B"
-                    and board[mr][mc] == "W"
-                    and board[tr][tc] is None
-                ):
-                    to_pos = self.coords_to_position(tr, tc)
-                    print(f"Found possible capture: {from_pos}x{to_pos}")
-                    captures.append(f"{from_pos}x{to_pos}")
-
-        return captures
+        if board[fr][fc] not in ("B", "BK"):
+            return []
+        position = Board()
+        position.grid = board
+        return [
+            f"{from_pos}x{self.coords_to_position(tr, tc)}"
+            for tr, tc in position.get_possible_captures(fr, fc)
+        ]
