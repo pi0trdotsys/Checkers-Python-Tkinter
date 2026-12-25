@@ -113,8 +113,6 @@ Testy sprawdzają zasady na planszy, funkcje pomocnicze komputera i animację st
 
 Stabilny, zmiany są rzadkie. Znane ograniczenia:
 
-- **Damki się nie ruszają.** Pionek, który dojdzie do ostatniego rzędu, dostaje złotą obwódkę, ale potem nie rusza nim ani gracz, ani komputer. Gra nie liczy też damek, gdy sprawdza, kto wygrał.
-- Gdy komputer nie ma dozwolonego ruchu, jego kolej się nie kończy i gra nie ogłasza zwycięzcy.
 - Pobrany zbiór partii nie jest jeszcze używany do treningu.
 - Nie można cofnąć ruchu, zacząć od nowa bez zamykania okna ani zapisać gry.
 

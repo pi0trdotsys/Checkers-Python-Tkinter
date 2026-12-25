@@ -146,3 +146,24 @@ def test_generate_raises_when_black_has_no_pieces(ai):
     with_predictions(ai)
     with pytest.raises(ValueError, match="Cannot generate a valid move"):
         ai.generate_valid_move(grid_with(w=("W", 7, 0)), None)
+
+
+def test_generate_moves_and_captures_with_a_king(ai):
+    with_predictions(ai)
+    grid = grid_with(k=("BK", 7, 0))
+    assert ai.is_valid_move(grid, ai.generate_valid_move(grid, None), None)
+    grid = grid_with(k=("BK", 7, 0), w=("W", 4, 3), far=("B", 0, 1))
+    from_pos, to_pos = map(int, ai.generate_valid_move(grid, None).split("x"))
+    assert (from_pos, to_pos) == (29, ai.coords_to_position(3, 4))
+
+
+def test_generate_goes_back_when_it_is_the_only_move(ai):
+    with_predictions(ai)
+    grid = grid_with(k=("BK", 7, 0), a=("W", 5, 2), b=("W", 4, 3))
+    assert ai.generate_valid_move(grid, (25, 29)) == "29-25"
+
+
+def test_generate_goes_on_capturing_with_the_same_piece(ai):
+    with_predictions(ai)
+    grid = grid_with(a=("B", 0, 1), w=("W", 1, 2), b=("B", 3, 2), x=("W", 4, 3))
+    assert ai.generate_valid_move(grid, None, only_from=14) == "14x23"

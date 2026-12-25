@@ -131,3 +131,33 @@ def test_move_and_remove_piece():
     assert board.grid[5][2] is None and board.grid[4][3] == "W"
     board.remove_piece(4, 3)
     assert board.grid[4][3] is None
+
+
+# ── damki ───────────────────────────────────────────────────────────────────
+def test_king_captures_from_a_distance_and_lands_anywhere_behind():
+    board = place(empty_board(), k=("WK", 7, 0), b=("B", 4, 3))
+    assert sorted(board.get_possible_captures(7, 0)) == [(0, 7), (1, 6), (2, 5), (3, 4)]
+    assert board.captured_square(7, 0, 1, 6) == (4, 3)
+
+
+def test_king_does_not_capture_its_own_man_or_two_pieces_in_a_row():
+    board = place(empty_board(), k=("WK", 7, 0), own=("W", 4, 3))
+    assert board.get_possible_captures(7, 0) == []
+    assert (4, 3) not in board.get_possible_moves(7, 0)
+    board = place(empty_board(), k=("BK", 7, 0), a=("W", 5, 2), b=("WK", 4, 3))
+    assert board.get_possible_captures(7, 0) == []
+
+
+def test_man_captures_a_king():
+    board = place(empty_board(), w=("W", 5, 2), k=("BK", 4, 3))
+    assert board.get_possible_captures(5, 2) == [(3, 4)]
+
+
+def test_side_with_only_a_king_can_still_play():
+    board = place(empty_board(), k=("BK", 4, 3))
+    assert board.can_play("B") and not board.can_play("W")
+
+
+def test_blocked_side_cannot_play():
+    board = place(empty_board(), b=("B", 6, 7), w=("W", 7, 6))
+    assert not board.can_play("B")

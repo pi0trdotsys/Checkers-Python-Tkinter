@@ -5,7 +5,6 @@ from data import data_loader
 from ai import CheckersAIModel
 from start_screen import StartScreen, draw_studio
 from i18n import CHOICES, load_choice, save_choice, set_language, t
-import math
 
 
 class CheckersApp:
@@ -36,6 +35,7 @@ class CheckersApp:
         self.player_turn = True
         self.last_computer_move = None
         self.game_runs = False
+        self.finished = False
 
         self.model = CheckersAIModel()
         self.historical_moves = data_loader()
@@ -80,52 +80,16 @@ class CheckersApp:
         self.show_message("player_turn" if self.player_turn else "computer_turn")
 
     def game_over(self, winner):
+        self.finished = True
         self.show_message("white_wins" if winner == "White" else "black_wins")
 
     def check_game_over(self):
-        white_pieces = sum(row.count("W") for row in self.board.grid)
-        black_pieces = sum(row.count("B") for row in self.board.grid)
-
-        if white_pieces == 0:
-            self.game_over("Black")
-            return True
-        elif black_pieces == 0:
-            self.game_over("White")
-            return True
-
-        if self.player_turn:
-            possible_moves = any(
-                self.board.get_possible_moves(row, col)
-                for row in range(8)
-                for col in range(8)
-                if self.board.grid[row][col] == "W"
-            )
-            possible_captures = any(
-                self.board.get_possible_captures(row, col)
-                for row in range(8)
-                for col in range(8)
-                if self.board.grid[row][col] == "W"
-            )
-        else:
-            possible_moves = any(
-                self.board.get_possible_moves(row, col)
-                for row in range(8)
-                for col in range(8)
-                if self.board.grid[row][col] == "B"
-            )
-            possible_captures = any(
-                self.board.get_possible_captures(row, col)
-                for row in range(8)
-                for col in range(8)
-                if self.board.grid[row][col] == "B"
-            )
-
-        if not possible_moves and not possible_captures:
-            winner = "Black" if self.player_turn else "White"
-            self.game_over(winner)
-            return True
-
-        return False
+        """Call it after the turn has changed: whoever cannot play now, loses."""
+        color = "W" if self.player_turn else "B"
+        if self.board.can_play(color):
+            return False
+        self.game_over("Black" if self.player_turn else "White")
+        return True
 
     def create_widgets(self):
         self.canvas = tk.Canvas(self.master, width=600, height=600)
@@ -223,6 +187,8 @@ class CheckersApp:
         )
 
     def on_click(self, event):
+        if self.finished:
+            return
 
         if self.game_label.winfo_exists():
             self.update_game_label()
@@ -244,7 +210,7 @@ class CheckersApp:
 
         clicked_piece = self.board.grid[row][col]
 
-        if clicked_piece == "W":
+        if clicked_piece in ("W", "WK"):
             self.selected_piece = (row, col)
             self.possible_moves = self.board.get_possible_moves(row, col)
             self.possible_captures = self.board.get_possible_captures(row, col)
@@ -255,11 +221,10 @@ class CheckersApp:
         if self.selected_piece:
             if (row, col) in self.possible_captures:
                 old_row, old_col = self.selected_piece
+                capture_row, capture_col = self.board.captured_square(
+                    old_row, old_col, row, col
+                )
                 self.board.move_piece(old_row, old_col, row, col)
-
-                # Znalezione bicie
-                capture_row = (old_row + row) // 2
-                capture_col = (old_col + col) // 2
                 self.board.remove_piece(capture_row, capture_col)
                 print(f"Captured piece at ({capture_row}, {capture_col})")
                 self.possible_moves = []
@@ -277,17 +242,8 @@ class CheckersApp:
                 self.possible_moves = []
                 self.possible_captures = []
 
-                if self.check_game_over():
-                    return
-
-                self.player_turn = False
-                self.update_game_label()
-                print("Player's move completed, switching to computer's turn.")
-                self.promote_to_king(row, col)
-                self.draw_board()
-                self.draw_pieces()
-
-                self.master.after(2000, self.handle_computer_move)
+                self.finish_player_move(row, col)
+                return
             elif (row, col) in self.possible_moves:
                 old_row, old_col = self.selected_piece
                 self.board.move_piece(old_row, old_col, row, col)
@@ -295,20 +251,22 @@ class CheckersApp:
                 self.possible_moves = []
                 self.possible_captures = []
 
-                if self.check_game_over():
-                    return
-
-                self.player_turn = False
-                self.update_game_label()
-                print("Player's move completed, switching to computer's turn.")
-                self.promote_to_king(row, col)
-                self.draw_board()
-                self.draw_pieces()
-
-                self.master.after(2000, self.handle_computer_move)
+                self.finish_player_move(row, col)
+                return
 
         self.draw_board()
         self.draw_pieces()
+
+    def finish_player_move(self, row, col):
+        self.promote_to_king(row, col)
+        self.player_turn = False
+        self.draw_board()
+        self.draw_pieces()
+        if self.check_game_over():
+            return
+        self.update_game_label()
+        print("Player's move completed, switching to computer's turn.")
+        self.master.after(2000, self.handle_computer_move)
 
     def position_to_coords(self, position):
         row = (position - 1) // 4
@@ -317,46 +275,31 @@ class CheckersApp:
         return row, col
 
     def handle_computer_move(self):
-        def make_move():
+        def make_move(only_from=None):
             move = self.model.generate_valid_move(
-                self.board.grid, self.last_computer_move
+                self.board.grid, self.last_computer_move, only_from
             )
             print(f"Computer's move: {move}")
             self.process_move(move, "B")
             self.current_move += 1
 
-            if self.check_game_over():
-                return
-
-            if "-" in move:
-                from_pos, to_pos = map(int, move.split("-"))
-                self.player_turn = True
-                self.update_game_label()
-                print("Computer's move completed, switching to player's turn.")
-                self.draw_board()
-                self.draw_pieces()
-
-            elif "x" in move:
-                from_pos, to_pos = map(int, move.split("x"))
-
-                from_row, from_col = self.position_to_coords(from_pos)
-                to_row, to_col = self.position_to_coords(to_pos)
-
+            if "x" in move:
+                position = int(move.split("x")[-1])
                 self.possible_captures = self.board.get_possible_captures(
-                    to_row, to_col
+                    *self.position_to_coords(position)
                 )
                 print(
                     f"Possible captures after computer's move: {self.possible_captures}"
                 )
-
                 if self.possible_captures:
-                    self.master.after(2000, make_move)
-                else:
-                    self.player_turn = True
-                    self.update_game_label()
-                    print("Computer's move completed, switching to player's turn.")
-                    self.draw_board()
-                    self.draw_pieces()
+                    self.master.after(2000, lambda: make_move(position))
+                    return
+
+            self.player_turn = True
+            if self.check_game_over():
+                return
+            self.update_game_label()
+            print("Computer's move completed, switching to player's turn.")
 
         make_move()
 
@@ -381,39 +324,13 @@ class CheckersApp:
 
                 to_pos = int(to_pos_str)
 
-                if from_pos in (
-                    5,
-                    6,
-                    7,
-                    8,
-                    13,
-                    14,
-                    15,
-                    16,
-                    21,
-                    22,
-                    23,
-                    24,
-                    29,
-                    30,
-                    31,
-                    32,
-                ):
-
-                    capture_pos = int(math.floor((from_pos + to_pos) / 2))
-
-                else:
-
-                    capture_pos = int(math.ceil((from_pos + to_pos) / 2))
-
-                capture_coords = self.position_to_coords(capture_pos)
-
-                if piece_color == "B":
-                    print(f"Removing captured piece at {capture_coords}")
-                    self.board.remove_piece(capture_coords[0], capture_coords[1])
-
                 from_coords = self.position_to_coords(from_pos)
                 to_coords = self.position_to_coords(to_pos)
+                captured = self.board.captured_square(*from_coords, *to_coords)
+
+                if piece_color == "B" and captured:
+                    print(f"Removing captured piece at {captured}")
+                    self.board.remove_piece(*captured)
 
                 self.board.move_piece(
                     from_coords[0], from_coords[1], to_coords[0], to_coords[1]
@@ -434,7 +351,8 @@ class CheckersApp:
             print(f"Promoting black piece at {to_coords} to king")
 
         if piece_color == "B":
-            self.last_computer_move = (from_pos, to_pos)
+            start = int(move.replace("x", "-").split("-")[0])
+            self.last_computer_move = (start, to_pos)
             print("Last moved recorded for computer")
 
         self.draw_board()
